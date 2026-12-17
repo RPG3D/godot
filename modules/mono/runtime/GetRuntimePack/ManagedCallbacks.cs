@@ -21,6 +21,12 @@ namespace Godot.NativeInterop
     public ref struct godot_array { }
 
     public ref struct godot_dictionary { }
+
+    public unsafe ref struct NativeVariantPtrArgs
+    {
+        private godot_variant** _args;
+        private int _argc;
+    }
 }
 
 namespace Godot
@@ -111,13 +117,18 @@ namespace Godot.Bridge
         internal static unsafe void GetScriptNativeName(IntPtr scriptPtr, godot_string_name* outRes) { }
 
         [UnmanagedCallersOnly]
-        internal static unsafe void GetGlobalClassName(godot_string* scriptPath, godot_string* outBaseType, godot_string* outIconPath, godot_string* outClassName) { }
+        internal static unsafe void GetGlobalClassName(godot_string* scriptPath, godot_string* outBaseType, godot_string* outIconPath, godot_bool* outIsAbstract, godot_bool* outIsTool, godot_string* outClassName) { }
 
         [UnmanagedCallersOnly]
         internal static void SetGodotObjectPtr(IntPtr gcHandlePtr, IntPtr newPtr) { }
 
         [UnmanagedCallersOnly]
         internal static unsafe void RaiseEventSignal(IntPtr ownerGCHandlePtr, godot_string_name* eventSignalName, godot_variant** args, int argCount, godot_bool* outOwnerIsNull) { }
+
+        [UnmanagedCallersOnly]
+        internal static unsafe void RaiseEventSignalViaTrampoline(
+            delegate* managed<object, NativeVariantPtrArgs, ref godot_variant_call_error, void> raiseSignalTrampoline,
+            IntPtr ownerGCHandlePtr, godot_variant** args, int argCount, godot_variant_call_error* refCallError, godot_bool* outOwnerIsNull) { }
 
         [UnmanagedCallersOnly]
         internal static godot_bool ScriptIsOrInherits(IntPtr scriptPtr, IntPtr scriptPtrMaybeBase)
@@ -144,6 +155,13 @@ namespace Godot.Bridge
         }
 
         [UnmanagedCallersOnly]
+        internal static unsafe void UpdateScriptTrampolines(
+            IntPtr scriptPtr, godot_bool* outShouldFallbackToLegacyTrampolines,
+            delegate* unmanaged<IntPtr, godot_string_name*, int, void*, godot_bool, void> tryAddMethodTrampoline,
+            delegate* unmanaged<IntPtr, godot_string_name*, void*, void*, void> tryAddPropertyTrampoline,
+            delegate* unmanaged<IntPtr, godot_string_name*, int, void*, void> tryAddRaiseSignalTrampoline) { }
+
+        [UnmanagedCallersOnly]
         internal static unsafe void UpdateScriptClassInfo(IntPtr scriptPtr, godot_csharp_type_info* outTypeInfo, godot_array* outMethodsDest, godot_dictionary* outRpcFunctionsDest, godot_dictionary* outEventSignalsDest, godot_ref* outBaseScript) { }
 
         [UnmanagedCallersOnly]
@@ -151,6 +169,14 @@ namespace Godot.Bridge
 
         [UnmanagedCallersOnly]
         internal static unsafe godot_bool CallStatic(IntPtr scriptPtr, godot_string_name* method, godot_variant** args, int argCount, godot_variant_call_error* refCallError, godot_variant* ret)
+        {
+            throw null!;
+        }
+
+        [UnmanagedCallersOnly]
+        internal static unsafe godot_bool CallStaticWithTrampoline(
+            delegate* managed<object, NativeVariantPtrArgs, ref godot_variant_call_error, godot_variant> methodTrampoline,
+            godot_variant** args, int argCount, godot_variant_call_error* refCallError, godot_variant* ret)
         {
             throw null!;
         }
@@ -181,6 +207,30 @@ namespace Godot.Bridge
 
         [UnmanagedCallersOnly]
         internal static unsafe godot_bool Get(IntPtr godotObjectGCHandle, godot_string_name* name, godot_variant* outRet)
+        {
+            throw null!;
+        }
+
+        [UnmanagedCallersOnly]
+        internal static unsafe godot_bool CallViaTrampoline(
+            delegate* managed<object, NativeVariantPtrArgs, ref godot_variant_call_error, godot_variant> methodTrampoline,
+            IntPtr godotObjectGCHandle, godot_variant** args, int argCount, godot_variant_call_error* refCallError, godot_variant* outRet)
+        {
+            throw null!;
+        }
+
+        [UnmanagedCallersOnly]
+        internal static unsafe godot_bool SetViaTrampoline(
+            delegate* managed<object, in godot_variant, void> setterTrampoline,
+            IntPtr godotObjectGCHandle, godot_variant* value)
+        {
+            throw null!;
+        }
+
+        [UnmanagedCallersOnly]
+        internal static unsafe godot_bool GetViaTrampoline(
+            delegate* managed<object, godot_variant> getterTrampoline,
+            IntPtr godotObjectGCHandle, godot_variant* outRet)
         {
             throw null!;
         }

@@ -101,7 +101,7 @@ mono_assembly_load_from_full_fn mono_assembly_load_from_full = nullptr;
 
 #ifdef WEB_ENABLED
 extern "C" {
-void mono_wasm_load_runtime(int debug_level);
+void mono_wasm_load_runtime(int debug_level, int propertyCount, const char **propertyKeys, const char **propertyValues);
 }
 #endif
 #endif // !TOOLS_ENABLED
@@ -638,7 +638,15 @@ MonoMethod *_initialize_method;
 godot_plugins_initialize_fn initialize_monovm_and_godot_plugins(bool &r_runtime_initialized) {
 	mono_install_assembly_preload_hook(&load_assembly_from_pck, nullptr);
 
-	mono_wasm_load_runtime(1);
+	// .NET 10 takes the app context properties passed to monovm_initialize.
+	const char *appctx_keys[2] = { "APP_CONTEXT_BASE_DIRECTORY", "RUNTIME_IDENTIFIER" };
+	const char *appctx_values[2] = { "/", "browser-wasm" };
+#ifdef DEBUG_ENABLED
+	constexpr int debug_level = 1;
+#else
+	constexpr int debug_level = 0;
+#endif
+	mono_wasm_load_runtime(debug_level, 2, appctx_keys, appctx_values);
 
 	r_runtime_initialized = true;
 

@@ -1,2 +1,6 @@
 <Project>
+  <PropertyGroup>
+    <!-- Godot loads the managed assemblies directly from the PCK, so don't wrap them in Webcil .wasm files. -->
+    <WasmEnableWebcil>false</WasmEnableWebcil>
+  </PropertyGroup>
 </Project>
