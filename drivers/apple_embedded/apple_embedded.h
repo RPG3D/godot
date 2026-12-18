@@ -55,5 +55,10 @@ public:
 	String get_model() const;
 	String get_rate_url(int p_app_id) const;
 
+	// iOS Files-app folder grant (security-scoped bookmark persisted in NSUserDefaults).
+	String resolve_authorized_folder(const String &p_storage_key) const;
+	void request_folder_selection(const String &p_storage_key, const String &p_required_file);
+	int consume_folder_selection_result();
+
 	AppleEmbedded();
 };
